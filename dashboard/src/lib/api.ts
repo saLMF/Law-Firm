@@ -1,7 +1,17 @@
 import { reactive } from 'vue';
 
-export const API_URL = (import.meta.env.VITE_API_URL as string || 'http://localhost:4000').replace(/\/$/, '');
-export const SITE_URL = (import.meta.env.VITE_SITE_URL as string || 'http://localhost:5173').replace(/\/$/, '');
+export const API_URL = (() => {
+  const fromEnv = ((import.meta.env.VITE_API_URL as string | undefined) || '').trim().replace(/\/$/, '');
+  if (fromEnv) return fromEnv;
+  // Dev lokal: langsung ke core. Production tanpa env: path relatif,
+  // diteruskan ke backend oleh rewrite di vercel.json (hindari localhost).
+  return import.meta.env.DEV ? 'http://localhost:4000' : '';
+})();
+export const SITE_URL = (() => {
+  const fromEnv = ((import.meta.env.VITE_SITE_URL as string | undefined) || '').trim().replace(/\/$/, '');
+  if (fromEnv) return fromEnv;
+  return import.meta.env.DEV ? 'http://localhost:5173' : '';
+})();
 const TOKEN_KEY = 'albayan_admin_token';
 
 export interface Admin { id: number; name: string; email: string }

@@ -1,6 +1,12 @@
 import { reactive } from 'vue';
 
-export const API_URL = (import.meta.env.VITE_API_URL as string || 'http://localhost:4000').replace(/\/$/, '');
+export const API_URL = (() => {
+  const fromEnv = ((import.meta.env.VITE_API_URL as string | undefined) || '').trim().replace(/\/$/, '');
+  if (fromEnv) return fromEnv;
+  // Dev lokal: langsung ke core. Production tanpa env: path relatif,
+  // diteruskan ke backend oleh rewrite di vercel.json (hindari localhost).
+  return import.meta.env.DEV ? 'http://localhost:4000' : '';
+})();
 
 export interface Service { id: number; title: string; description: string; image: string }
 export interface ArticleSummary { id: number; title: string; slug: string; excerpt: string; coverImage: string; category: string; publishedAt: string }

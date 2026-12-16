@@ -11,7 +11,8 @@ export const sequelize = new Sequelize(config.db.name, config.db.user, config.db
   timezone: '+00:00',
   dialectOptions: {
     timezone: 'Z',
-    // ssl: { rejectUnauthorized: false },
+    // Diperlukan untuk database remote (mis. TiDB/Aiven/Railway) di Vercel.
+    ...(config.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
   },
   pool: {
     max: 2,

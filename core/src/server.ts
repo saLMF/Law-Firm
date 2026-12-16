@@ -16,6 +16,13 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: config.corsOrigins, credentials: false }));
 app.use(express.json({ limit: '2mb' }));
 
+// Vercel (rewrite ke serverless function) kadang mengirim path tanpa prefix
+// /api, mis. /auth/login. Kembalikan prefix-nya agar route tetap ditemukan.
+app.use((req, _res, next) => {
+  if (/^\/(auth|admin)(\/|$|\?)/.test(req.url)) req.url = '/api' + req.url;
+  next();
+});
+
 let dbInitPromise: Promise<void> | null = null;
 const ensureDb = async (_req: express.Request, _res: express.Response, next: express.NextFunction) => {
   try {

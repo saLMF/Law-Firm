@@ -20,6 +20,7 @@ export const config = {
     name: need('DB_NAME', 'albayan'),
     user: need('DB_USER', 'albayan'),
     pass: process.env.DB_PASS || '',
+    ssl: process.env.DB_SSL === 'true',
   },
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
