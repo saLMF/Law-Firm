@@ -58,6 +58,4 @@ if (require.main === module) {
 
 export default app;
 
-// Vercel memuat entrypoint sebagai CommonJS: pastikan module.exports langsung
-// berupa handler Express (bukan objek { app, default }) agar dianggap valid.
 if (typeof module !== 'undefined' && module.exports) module.exports = app;
