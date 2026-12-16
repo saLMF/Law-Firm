@@ -11,8 +11,7 @@ export const sequelize = new Sequelize(config.db.name, config.db.user, config.db
   timezone: '+00:00',
   dialectOptions: {
     timezone: 'Z',
-    // Banyak DB terkelola mewajibkan TLS: set DB_SSL=true.
-    ...(config.db.ssl ? { ssl: { rejectUnauthorized: false } } : {}),
+    // ssl: { rejectUnauthorized: false },
   },
   pool: {
     max: 2,

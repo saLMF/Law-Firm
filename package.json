@@ -6,10 +6,8 @@
     "home",
     "dashboard"
   ],
-  "overrides": {
-    "htmlparser2": "8.0.2"
-  },
-  "scripts": {    "dev:core": "npm run dev -w core",
+  "scripts": {
+    "dev:core": "npm run dev -w core",
     "dev:home": "npm run dev -w home",
     "dev:dashboard": "npm run dev -w dashboard",
     "seed": "npm run seed -w core",

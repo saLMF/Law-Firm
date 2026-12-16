@@ -57,5 +57,3 @@ if (require.main === module) {
 }
 
 export default app;
-
-if (typeof module !== 'undefined' && module.exports) module.exports = app;
