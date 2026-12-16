@@ -6,7 +6,7 @@ import multer from 'multer';
 import { Op } from 'sequelize';
 import { z } from 'zod';
 import { config } from '../config';
-import { Article, Message, Service, SETTING_DEFS } from '../models';
+import { Article, Message, NewsletterSubscriber, Service, SETTING_DEFS } from '../models';
 import { HttpError, requireAdmin, validate } from '../middleware/common';
 import { cleanHtml, uniqueArticleSlug } from '../lib/util';
 import { getSettings, saveSettings } from '../lib/settings';
@@ -24,20 +24,33 @@ const paging = z.object({
   limit: z.coerce.number().int().min(1).max(100).default(10),
   q: z.string().trim().max(100).optional(),
   status: z.enum(['draft', 'published']).optional(),
+  category: z.string().trim().max(80).optional(),
 });
 type Paging = z.infer<typeof paging>;
 
 /* ---------- Dashboard ---------- */
 r.get('/stats', async (_req, res) => {
-  const [published, draft, unread, messages, services] = await Promise.all([
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const [published, draft, articlesThisMonth, unread, messages, messagesThisMonth, services, newsletter] = await Promise.all([
     Article.count({ where: { status: 'published' } }),
     Article.count({ where: { status: 'draft' } }),
+    Article.count({ where: { createdAt: { [Op.gte]: monthStart } } }),
     Message.count({ where: { isRead: false } }),
     Message.count(),
+    Message.count({ where: { createdAt: { [Op.gte]: monthStart } } }),
     Service.count(),
+    NewsletterSubscriber.count(),
   ]);
   const latestMessages = await Message.findAll({ order: [['createdAt', 'DESC']], limit: 5 });
-  res.json({ articles: { published, draft }, messages: { unread, total: messages }, services, latestMessages });
+  res.json({
+    articles: { published, draft, total: published + draft, thisMonth: articlesThisMonth },
+    messages: { unread, total: messages, thisMonth: messagesThisMonth },
+    services,
+    newsletter,
+    latestMessages,
+  });
 });
 
 /* ---------- Articles ---------- */
@@ -57,9 +70,10 @@ function articleFields(d: z.infer<typeof articleSchema>, existing?: Article) {
 }
 
 r.get('/articles', validate(paging, 'query'), async (req, res) => {
-  const { page, limit, q, status } = (req as any).validQuery as Paging;
+  const { page, limit, q, status, category } = (req as any).validQuery as Paging;
   const where: any = {};
   if (status) where.status = status;
+  if (category) where.category = category;
   if (q) where.title = { [Op.like]: `%${q}%` };
   const { rows, count } = await Article.findAndCountAll({
     where, attributes: { exclude: ['content'] }, order: [['createdAt', 'DESC']], limit, offset: (page - 1) * limit,
@@ -115,10 +129,11 @@ r.delete('/services/:id', async (req, res) => {
 });
 
 /* ---------- Messages ---------- */
-r.get('/messages', validate(paging.extend({ unread: z.enum(['1']).optional() }), 'query'), async (req, res) => {
-  const { page, limit, q, unread } = (req as any).validQuery as Paging & { unread?: '1' };
+r.get('/messages', validate(paging.extend({ unread: z.enum(['1']).optional(), read: z.enum(['1']).optional() }), 'query'), async (req, res) => {
+  const { page, limit, q, unread, read } = (req as any).validQuery as Paging & { unread?: '1'; read?: '1' };
   const where: any = {};
   if (unread) where.isRead = false;
+  if (read) where.isRead = true;
   if (q) where[Op.or] = [{ name: { [Op.like]: `%${q}%` } }, { email: { [Op.like]: `%${q}%` } }, { subject: { [Op.like]: `%${q}%` } }];
   const { rows, count } = await Message.findAndCountAll({ where, order: [['createdAt', 'DESC']], limit, offset: (page - 1) * limit });
   res.json({ data: rows, page, limit, total: count, totalPages: Math.max(1, Math.ceil(count / limit)) });
@@ -166,6 +181,18 @@ const upload = multer({
 r.post('/upload', upload.single('file'), (req, res) => {
   if (!req.file) throw new HttpError(400, 'File tidak ditemukan');
   res.status(201).json({ url: `/storage/uploads/${req.file.filename}` });
+});
+
+r.get('/newsletter', async (_req, res) => {
+  const rows = await NewsletterSubscriber.findAll({ order: [['createdAt', 'DESC']] });
+  res.json(rows);
+});
+
+r.delete('/newsletter/:id', async (req, res) => {
+  const row = await NewsletterSubscriber.findByPk(Number(req.params.id));
+  if (!row) throw new HttpError(404, 'Pelanggan tidak ditemukan');
+  await row.destroy();
+  res.status(204).end();
 });
 
 export default r;

@@ -8,6 +8,25 @@ const route = useRoute();
 const article = ref<Article | null>(null);
 const loading = ref(true);
 const error = ref('');
+const copied = ref(false);
+
+function shareUrl() {
+  return typeof window !== 'undefined' ? window.location.href : '';
+}
+
+function shareWhatsApp() {
+  if (!article.value) return;
+  const text = `${article.value.title} — ${shareUrl()}`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+}
+
+async function copyLink() {
+  try {
+    await navigator.clipboard.writeText(shareUrl());
+    copied.value = true;
+    setTimeout(() => (copied.value = false), 2200);
+  } catch { /* ignore */ }
+}
 
 async function load(slug: string) {
   loading.value = true; error.value = '';
@@ -32,7 +51,20 @@ watch(() => route.params.slug, (s) => s && load(String(s)), { immediate: true })
     <article v-else-if="article" class="article">
       <RouterLink class="text-link" to="/blog" style="margin:0 0 14px">← Kembali ke Blog</RouterLink>
       <h1 style="font-size:clamp(28px,3.4vw,42px);letter-spacing:-1px;font-weight:700">{{ article.title }}</h1>
-      <div class="meta">{{ article.category.toUpperCase() }} · {{ formatDate(article.publishedAt) }}</div>
+      <div class="meta">
+        <span>{{ article.category.toUpperCase() }}</span>
+        <span>·</span>
+        <span>{{ formatDate(article.publishedAt) }}</span>
+        <template v-if="article.author?.name">
+          <span>·</span>
+          <span>Oleh {{ article.author.name }}</span>
+        </template>
+      </div>
+      <div class="share-bar">
+        <span class="share-label">Bagikan:</span>
+        <button type="button" class="share-btn" @click="shareWhatsApp">WhatsApp</button>
+        <button type="button" class="share-btn" @click="copyLink">{{ copied ? 'Tersalin ✓' : 'Salin Tautan' }}</button>
+      </div>
       <img v-if="article.coverImage" class="cover" :src="mediaUrl(article.coverImage)" :alt="article.title" style="margin-top:22px" />
       <!-- konten dibersihkan (sanitize-html) di backend sebelum disimpan -->
       <div class="prose" v-html="article.content"></div>

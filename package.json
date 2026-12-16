@@ -1,12 +1,16 @@
 {
   "name": "albayan-madani",
   "private": true,
-  "workspaces": ["core", "pos", "dashboard"],
+  "workspaces": [
+    "core",
+    "home",
+    "dashboard"
+  ],
   "scripts": {
     "dev:core": "npm run dev -w core",
-    "dev:pos": "npm run dev -w pos",
+    "dev:home": "npm run dev -w home",
     "dev:dashboard": "npm run dev -w dashboard",
     "seed": "npm run seed -w core",
-    "build": "npm run build -w core && npm run build -w pos && npm run build -w dashboard"
+    "build": "npm run build -w core && npm run build -w home && npm run build -w dashboard"
   }
 }

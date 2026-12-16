@@ -8,7 +8,7 @@ const open = ref(false);
 const route = useRoute();
 watch(() => route.fullPath, () => (open.value = false));
 const links = [
-  ['/', 'Beranda'], ['/tentang', 'Tentang Kami'], ['/layanan', 'Layanan'], ['/blog', 'Blog'], ['/kontak', 'Kontak'],
+  ['/', 'Beranda'], ['/tentang-kami', 'Tentang Kami'], ['/layanan', 'Layanan'], ['/tim', 'Tim Advokat'], ['/blog', 'Blog'], ['/kontak', 'Kontak'],
 ] as const;
 </script>
 

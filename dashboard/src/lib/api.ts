@@ -10,7 +10,7 @@ export interface Article { id: number; title: string; slug: string; excerpt: str
 export interface Service { id: number; title: string; description: string; image: string; sortOrder: number; isActive: boolean }
 export interface Message { id: number; name: string; email: string; phone: string; subject: string; message: string; isRead: boolean; emailSent: boolean; createdAt: string }
 export interface SiteSettings { whatsappNumber: string; whatsappMessage: string; phone: string; email: string; address: string; mapUrl: string; notifyEmail: string }
-export interface Stats { articles: { published: number; draft: number }; messages: { unread: number; total: number }; services: number; latestMessages: Message[] }
+export interface Stats { articles: { published: number; draft: number; total?: number; thisMonth?: number }; messages: { unread: number; total: number; thisMonth?: number }; services: number; newsletter?: number; latestMessages: Message[] }
 
 export class ApiError extends Error {
   constructor(public status: number, message: string, public fields: Record<string, string> = {}) { super(message); }
@@ -46,6 +46,8 @@ async function request<T>(path: string, opts: { method?: string; body?: unknown;
 const qs = (p: Record<string, string | number | undefined>) =>
   new URLSearchParams(Object.entries(p).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => [k, String(v)])).toString();
 
+export interface NewsletterSubscriber { id: number; email: string; createdAt: string }
+
 export const api = {
   login: (email: string, password: string) => request<{ token: string; admin: Admin }>('/auth/login', { method: 'POST', body: { email, password } }),
   me: () => request<Admin>('/auth/me'),
@@ -75,6 +77,8 @@ export const api = {
     form.append('file', file);
     return request<{ url: string }>('/admin/upload', { method: 'POST', form });
   },
+  newsletter: () => request<NewsletterSubscriber[]>('/admin/newsletter'),
+  deleteNewsletter: (id: number) => request<void>(`/admin/newsletter/${id}`, { method: 'DELETE' }),
 };
 
 export function mediaUrl(path: string): string {

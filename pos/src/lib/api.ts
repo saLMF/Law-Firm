@@ -4,7 +4,7 @@ export const API_URL = (import.meta.env.VITE_API_URL as string || 'http://localh
 
 export interface Service { id: number; title: string; description: string; image: string }
 export interface ArticleSummary { id: number; title: string; slug: string; excerpt: string; coverImage: string; category: string; publishedAt: string }
-export interface Article extends ArticleSummary { content: string }
+export interface Article extends ArticleSummary { content: string; author?: { name: string } | null }
 export interface Paged<T> { data: T[]; page: number; limit: number; total: number; totalPages: number }
 export interface Settings { whatsappNumber: string; whatsappMessage: string; phone: string; email: string; address: string; mapUrl: string }
 

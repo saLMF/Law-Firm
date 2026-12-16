@@ -69,3 +69,9 @@
 
 @media(max-width:1100px){.posts,.services.three{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.posts,.services.three,.contact-grid,.row2{grid-template-columns:1fr}.page-hero{padding:34px 0 28px}.wa-fab span{display:none}.wa-fab{padding:14px}.form{padding:18px}}
+
+.article .meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.share-bar{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.share-label{font-size:13px;font-weight:700;color:var(--muted)}
+.share-btn{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s ease}
+.share-btn:hover{border-color:var(--gold);color:var(--gold);transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.05)}

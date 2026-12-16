@@ -51,6 +51,20 @@ Article.init(
   { sequelize, tableName: 'articles', indexes: [{ fields: ['status', 'publishedAt'] }] },
 );
 
+export class NewsletterSubscriber extends Model<InferAttributes<NewsletterSubscriber>, InferCreationAttributes<NewsletterSubscriber>> {
+  declare id: CreationOptional<number>;
+  declare email: string;
+  declare createdAt: CreationOptional<Date>;
+}
+NewsletterSubscriber.init(
+  {
+    id: { type: DataTypes.INTEGER.UNSIGNED, autoIncrement: true, primaryKey: true },
+    email: { type: DataTypes.STRING(190), allowNull: false, unique: true },
+    createdAt: DataTypes.DATE,
+  },
+  { sequelize, tableName: 'newsletter_subscribers', updatedAt: false },
+);
+
 export class Service extends Model<InferAttributes<Service>, InferCreationAttributes<Service>> {
   declare id: CreationOptional<number>;
   declare title: string;

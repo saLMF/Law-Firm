@@ -2,7 +2,7 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { Op } from 'sequelize';
 import { z } from 'zod';
-import { Article, Message, Service } from '../models';
+import { Article, Message, NewsletterSubscriber, Service } from '../models';
 import { HttpError, validate } from '../middleware/common';
 import { getSettings } from '../lib/settings';
 import { sendMail } from '../lib/mailer';
@@ -82,6 +82,19 @@ r.post('/contact', contactLimiter, validate(contactSchema), async (req, res) => 
     if (sent) await msg.update({ emailSent: true });
   }
   res.status(201).json({ message: 'Pesan Anda telah terkirim. Tim kami akan segera menghubungi Anda.' });
+});
+
+const newsletterSchema = z.object({
+  email: z.string().trim().email('Format email tidak valid').max(190),
+});
+
+r.post('/newsletter', contactLimiter, validate(newsletterSchema), async (req, res) => {
+  const { email } = req.body as z.infer<typeof newsletterSchema>;
+  const [sub, created] = await NewsletterSubscriber.findOrCreate({ where: { email } });
+  res.status(created ? 201 : 200).json({
+    message: created ? 'Terima kasih telah berlangganan wawasan hukum kami.' : 'Email Anda sudah terdaftar dalam daftar langganan.',
+    subscriber: sub,
+  });
 });
 
 export default r;

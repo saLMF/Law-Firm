@@ -19,7 +19,7 @@
     "express-rate-limit": "^7.4.1",
     "helmet": "^8.0.0",
     "jsonwebtoken": "^9.0.2",
-    "mariadb": "^3.4.0",
+    "mariadb": "^3.5.5",
     "multer": "^1.4.5-lts.1",
     "nodemailer": "^6.9.16",
     "sanitize-html": "^2.13.1",

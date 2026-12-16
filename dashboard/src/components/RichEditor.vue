@@ -5,6 +5,7 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import { api, API_URL } from '../lib/api';
+import Icon from './Icon.vue';
 
 const props = defineProps<{ modelValue: string }>();
 const emit = defineEmits<{ 'update:modelValue': [string] }>();
@@ -38,18 +39,26 @@ async function addImage(ev: Event) {
 
 <template>
   <div v-if="editor" class="editor">
-    <div class="bar">
-      <button type="button" :class="{ on: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()">H2</button>
-      <button type="button" :class="{ on: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()">H3</button>
-      <button type="button" :class="{ on: editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()">B</button>
-      <button type="button" :class="{ on: editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()"><i>I</i></button>
-      <button type="button" :class="{ on: editor.isActive('bulletList') }" @click="editor.chain().focus().toggleBulletList().run()">• Daftar</button>
-      <button type="button" :class="{ on: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()">1. Daftar</button>
-      <button type="button" :class="{ on: editor.isActive('blockquote') }" @click="editor.chain().focus().toggleBlockquote().run()">Kutipan</button>
-      <button type="button" :class="{ on: editor.isActive('link') }" @click="setLink">Tautan</button>
-      <label><span class="btn-like" style="cursor:pointer;padding:4px 9px;display:inline-block;font-weight:700">Gambar</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden @change="addImage" /></label>
-      <button type="button" @click="editor.chain().focus().undo().run()">↶</button>
-      <button type="button" @click="editor.chain().focus().redo().run()">↷</button>
+    <div class="bar" role="toolbar" aria-label="Format teks">
+      <button type="button" class="tb" title="Judul besar (H2)" :class="{ on: editor.isActive('heading', { level: 2 }) }" @click="editor.chain().focus().toggleHeading({ level: 2 }).run()"><Icon name="heading-2" :size="17" /></button>
+      <button type="button" class="tb" title="Sub judul (H3)" :class="{ on: editor.isActive('heading', { level: 3 }) }" @click="editor.chain().focus().toggleHeading({ level: 3 }).run()"><Icon name="heading-3" :size="17" /></button>
+      <span class="sep"></span>
+      <button type="button" class="tb" title="Tebal (Ctrl+B)" :class="{ on: editor.isActive('bold') }" @click="editor.chain().focus().toggleBold().run()"><Icon name="bold" :size="17" /></button>
+      <button type="button" class="tb" title="Miring (Ctrl+I)" :class="{ on: editor.isActive('italic') }" @click="editor.chain().focus().toggleItalic().run()"><Icon name="italic" :size="17" /></button>
+      <button type="button" class="tb" title="Coret" :class="{ on: editor.isActive('strike') }" @click="editor.chain().focus().toggleStrike().run()"><Icon name="strike" :size="17" /></button>
+      <span class="sep"></span>
+      <button type="button" class="tb" title="Daftar poin" :class="{ on: editor.isActive('bulletList') }" @click="editor.chain().focus().toggleBulletList().run()"><Icon name="bullet" :size="17" /></button>
+      <button type="button" class="tb" title="Daftar bernomor" :class="{ on: editor.isActive('orderedList') }" @click="editor.chain().focus().toggleOrderedList().run()"><Icon name="ordered" :size="17" /></button>
+      <button type="button" class="tb" title="Kutipan" :class="{ on: editor.isActive('blockquote') }" @click="editor.chain().focus().toggleBlockquote().run()"><Icon name="quote" :size="17" /></button>
+      <span class="sep"></span>
+      <button type="button" class="tb" title="Tautan" :class="{ on: editor.isActive('link') }" @click="setLink"><Icon name="link" :size="17" /></button>
+      <label class="tb file" title="Sisipkan gambar">
+        <Icon name="image" :size="17" />
+        <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden @change="addImage" />
+      </label>
+      <span class="sep"></span>
+      <button type="button" class="tb" title="Urungkan (Ctrl+Z)" :disabled="!editor.can().undo()" @click="editor.chain().focus().undo().run()"><Icon name="undo" :size="17" /></button>
+      <button type="button" class="tb" title="Ulangi (Ctrl+Y)" :disabled="!editor.can().redo()" @click="editor.chain().focus().redo().run()"><Icon name="redo" :size="17" /></button>
     </div>
     <EditorContent :editor="editor" />
   </div>
