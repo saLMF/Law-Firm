@@ -1,3 +1,5 @@
+# ARSIP: unit systemd lama (deploy VPS). Strategi kanonik saat ini Vercel,
+# lihat docs/DEPLOY-VERCEL.md.
 # /etc/systemd/system/albayan-core.service
 [Unit]
 Description=Albayan Madani API

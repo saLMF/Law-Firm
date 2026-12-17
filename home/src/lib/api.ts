@@ -1,6 +1,5 @@
 import { reactive } from 'vue';
 import {
-  ApiError,
   createHttpClient,
   formatDateLong,
   resolveMediaUrl,

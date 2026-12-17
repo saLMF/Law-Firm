@@ -21,7 +21,8 @@ export const auth = reactive({ token: localStorage.getItem(TOKEN_KEY) || '', adm
 
 export function setToken(token: string) {
   auth.token = token;
-  token ? localStorage.setItem(TOKEN_KEY, token) : localStorage.removeItem(TOKEN_KEY);
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
 }
 
 export function logout() {

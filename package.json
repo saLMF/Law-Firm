@@ -12,6 +12,15 @@
     "dev:home": "npm run dev -w home",
     "dev:dashboard": "npm run dev -w dashboard",
     "seed": "npm run seed -w core",
-    "build": "npm run build -w core && npm run build -w home && npm run build -w dashboard"
+    "build": "npm run build -w core && npm run build -w home && npm run build -w dashboard",
+    "lint": "eslint core/src dashboard/src home/src packages/shared/src"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "typescript-eslint": "^8.76.0",
+    "vue-eslint-parser": "^10.5.1"
   }
 }

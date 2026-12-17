@@ -24,7 +24,8 @@ function setLink() {
   const e = editor.value; if (!e) return;
   const url = window.prompt('Alamat tautan (kosongkan untuk menghapus):', e.getAttributes('link').href || 'https://');
   if (url === null) return;
-  url === '' ? e.chain().focus().unsetLink().run() : e.chain().focus().setLink({ href: url }).run();
+  if (url === '') e.chain().focus().unsetLink().run();
+  else e.chain().focus().setLink({ href: url }).run();
 }
 async function addImage(ev: Event) {
   const input = ev.target as HTMLInputElement;
