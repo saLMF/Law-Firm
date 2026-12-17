@@ -4,7 +4,8 @@
   "workspaces": [
     "core",
     "home",
-    "dashboard"
+    "dashboard",
+    "packages/*"
   ],
   "scripts": {
     "dev:core": "npm run dev -w core",

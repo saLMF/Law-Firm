@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { api, ApiError, settings, whatsappLink } from '../lib/api';
+import { api, settings, whatsappLink } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 import PageHero from '../components/PageHero.vue';
 import CtaBand from '../components/CtaBand.vue';
 
@@ -24,8 +25,7 @@ async function submit() {
     done.value = (await api.contact({ ...form })).message;
     Object.assign(form, blank());
   } catch (e) {
-    if (e instanceof ApiError) { error.value = e.message; fieldErrors.value = e.fields; }
-    else error.value = 'Terjadi kesalahan. Silakan coba lagi.';
+    error.value = applyFieldErrors(e, fieldErrors.value, 'Terjadi kesalahan. Silakan coba lagi.');
   } finally { sending.value = false; }
 }
 </script>

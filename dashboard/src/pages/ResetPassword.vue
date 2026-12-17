@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const route = useRoute();
 const token = String(route.query.token || '');
@@ -16,7 +17,7 @@ async function submit() {
   if (password.value !== confirm.value) { error.value = 'Konfirmasi password tidak sama'; return; }
   busy.value = true;
   try { await api.reset(token, password.value); done.value = true; }
-  catch (e) { error.value = e instanceof ApiError ? (e.fields.password || e.message) : 'Gagal mengubah password'; }
+  catch (e) { error.value = applyFieldErrors(e, {}, 'Gagal mengubah password', 'password'); }
   finally { busy.value = false; }
 }
 </script>

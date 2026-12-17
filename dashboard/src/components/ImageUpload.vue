@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { api, ApiError, mediaUrl } from '../lib/api';
+import { api, mediaUrl } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const props = defineProps<{ modelValue: string }>();
 const emit = defineEmits<{ 'update:modelValue': [string] }>();
@@ -13,7 +14,7 @@ async function pick(e: Event) {
   if (!file) return;
   busy.value = true; error.value = '';
   try { emit('update:modelValue', (await api.upload(file)).url); }
-  catch (err) { error.value = err instanceof ApiError ? err.message : 'Upload gagal'; }
+  catch (err) { error.value = applyFieldErrors(err, {}, 'Upload gagal'); }
   finally { busy.value = false; input.value = ''; }
 }
 </script>

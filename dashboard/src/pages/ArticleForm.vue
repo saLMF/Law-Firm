@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 import RichEditor from '../components/RichEditor.vue';
 import ImageUpload from '../components/ImageUpload.vue';
 
@@ -27,7 +28,7 @@ async function save(status?: 'draft' | 'published') {
     const saved = await api.saveArticle(id, { title: form.title, excerpt: form.excerpt, content: form.content, coverImage: form.coverImage, category: form.category, status: form.status });
     if (!id) router.replace(`/articles/${saved.id}`); else ok.value = 'Perubahan disimpan.';
   } catch (e) {
-    if (e instanceof ApiError) { error.value = e.message; fields.value = e.fields; } else error.value = 'Gagal menyimpan';
+    error.value = applyFieldErrors(e, fields.value, 'Gagal menyimpan');
   } finally { saving.value = false; }
 }
 </script>

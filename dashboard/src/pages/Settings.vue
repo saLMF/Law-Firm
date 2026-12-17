@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { api, ApiError, type SiteSettings } from '../lib/api';
+import { api, type SiteSettings } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const form = reactive<SiteSettings>({ whatsappNumber: '', whatsappMessage: '', phone: '', email: '', address: '', mapUrl: '', notifyEmail: '' });
 const loading = ref(true);
@@ -15,7 +16,7 @@ onMounted(async () => {
 async function save() {
   saving.value = true; ok.value = ''; error.value = ''; fields.value = {};
   try { Object.assign(form, await api.saveSettings({ ...form })); ok.value = 'Pengaturan disimpan.'; }
-  catch (e) { if (e instanceof ApiError) { error.value = e.message; fields.value = e.fields; } }
+  catch (e) { error.value = applyFieldErrors(e, fields.value, ''); }
   finally { saving.value = false; }
 }
 </script>

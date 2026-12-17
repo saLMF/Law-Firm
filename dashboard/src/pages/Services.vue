@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue';
-import { api, ApiError, mediaUrl, type Service } from '../lib/api';
+import { api, mediaUrl, type Service } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 import ImageUpload from '../components/ImageUpload.vue';
 
 const rows = ref<Service[]>([]);
@@ -22,7 +23,7 @@ function open(s?: Service) {
 async function save() {
   saving.value = true; fields.value = {};
   try { await api.saveService(editing.value ?? null, { ...form }); editing.value = undefined; await load(); }
-  catch (e) { if (e instanceof ApiError) { fields.value = e.fields; error.value = e.message; } }
+  catch (e) { error.value = applyFieldErrors(e, fields.value, ''); }
   finally { saving.value = false; }
 }
 async function remove(s: Service) {

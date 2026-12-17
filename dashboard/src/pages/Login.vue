@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-import { api, ApiError, auth, setToken } from '../lib/api';
+import { api, auth, setToken } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const router = useRouter();
 const route = useRoute();
@@ -17,7 +18,7 @@ async function submit() {
     setToken(res.token); auth.admin = res.admin;
     const to = String(route.query.redirect || '/');
     router.push(to.startsWith('/') ? to : '/');
-  } catch (e) { error.value = e instanceof ApiError ? e.message : 'Gagal masuk'; }
+  } catch (e) { error.value = applyFieldErrors(e, {}, 'Gagal masuk'); }
   finally { busy.value = false; }
 }
 </script>

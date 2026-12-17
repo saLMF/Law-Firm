@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
-import { api, ApiError, auth } from '../lib/api';
+import { api, auth } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const form = reactive({ currentPassword: '', newPassword: '', confirm: '' });
 const busy = ref(false);
@@ -14,7 +15,7 @@ async function submit() {
   try {
     ok.value = (await api.changePassword(form.currentPassword, form.newPassword)).message;
     Object.assign(form, { currentPassword: '', newPassword: '', confirm: '' });
-  } catch (e) { error.value = e instanceof ApiError ? (e.fields.newPassword || e.message) : 'Gagal mengubah password'; }
+  } catch (e) { error.value = applyFieldErrors(e, {}, 'Gagal mengubah password', 'newPassword'); }
   finally { busy.value = false; }
 }
 </script>

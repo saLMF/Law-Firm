@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { api, ApiError } from '../lib/api';
+import { api } from '../lib/api';
+import { applyFieldErrors } from '@albayan/shared';
 
 const email = ref('');
 const busy = ref(false);
@@ -11,7 +12,7 @@ const error = ref('');
 async function submit() {
   busy.value = true; error.value = ''; done.value = '';
   try { done.value = (await api.forgot(email.value)).message; }
-  catch (e) { error.value = e instanceof ApiError ? e.message : 'Gagal mengirim permintaan'; }
+  catch (e) { error.value = applyFieldErrors(e, {}, 'Gagal mengirim permintaan'); }
   finally { busy.value = false; }
 }
 </script>
