@@ -24,7 +24,7 @@ export const config = {
   },
   jwtSecret,
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '8h',
-  corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean),
+  corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean),
   dashboardUrl: (process.env.DASHBOARD_URL || 'http://localhost:5174').replace(/\/$/, ''),
   storageDir: process.env.STORAGE_DIR || path.resolve(__dirname, '../../storage'),
   smtp: {

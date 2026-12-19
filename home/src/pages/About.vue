@@ -25,20 +25,20 @@ const misi = [
 
   <section class="section wrap">
     <div class="visi-grid">
-      <div class="visi-intro">
+      <div class="visi-intro" data-reveal style="--i:0">
         <div class="kicker">— VISI & MISI</div>
         <h2>Arah dan Komitmen Kami</h2>
         <p class="sub">Setiap langkah dan keputusan hukum kami berpijak pada visi yang jelas serta misi yang dijalankan secara konsisten.</p>
       </div>
-      <div class="visi-card">
+      <div class="visi-card" data-reveal style="--i:1">
         <div class="visi-label">VISI</div>
         <p>Menjadi kantor hukum yang terpercaya dan menjadi pilihan utama masyarakat dalam memperoleh keadilan dan kepastian hukum.</p>
         <div class="visi-line"></div>
       </div>
-      <div class="misi-card">
+      <div class="misi-card" data-reveal style="--i:2">
         <div class="misi-label">MISI</div>
         <ul class="misi-list">
-          <li v-for="item in misi" :key="item">
+          <li v-for="(item, i) in misi" :key="item" data-reveal :style="{ '--i': i }">
             <span class="misi-check">✓</span>
             <span>{{ item }}</span>
           </li>

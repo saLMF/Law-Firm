@@ -4,8 +4,9 @@ import { createHttpClient, type Admin } from '@albayan/shared';
 export const API_URL = (() => {
   const fromEnv = ((import.meta.env.VITE_API_URL as string | undefined) || '').trim().replace(/\/$/, '');
   if (fromEnv) return fromEnv;
-  // Dev lokal: langsung ke core. Production tanpa env: path relatif,
-  // diteruskan ke backend oleh rewrite di vercel.json (hindari localhost).
+  // Dev lokal: langsung ke core. Production tanpa env: path relatif
+  // (hindari localhost) — seharusnya tidak terjadi bila VITE_API_URL diset.
+  if (import.meta.env.PROD) console.error('[api] VITE_API_URL belum diset untuk build production.');
   return import.meta.env.DEV ? 'http://localhost:4000' : '';
 })();
 

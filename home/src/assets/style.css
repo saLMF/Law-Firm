@@ -164,3 +164,77 @@
 
 @media(max-width:1024px){.team-grid,.step-grid{grid-template-columns:repeat(2,1fr)}.visi-grid,.featured-card,.newsletter-band,.detail-layout{grid-template-columns:1fr}}
 @media(max-width:760px){.team-grid,.step-grid,.faq-grid{grid-template-columns:1fr}.hero-motif{display:none}.newsletter-form{flex-direction:column}}
+
+/* ===== Sistem gerak editorial (tenang, tegas, tanpa bounce) ===== */
+:root{
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --dur-reveal:.6s;--dur-micro:.22s;--dur-route:.25s;
+  --rise:18px;--shift:12px;--stagger:70ms;
+}
+/* clip (bukan hidden) agar sticky/fixed tidak rusak */
+body{overflow-x:clip}
+html{overflow-x:clip}
+
+/* Reveal di bawah fold: state tersembunyi hanya bila JS berjalan (.js-anim
+   ditambah inline script di index.html) sehingga no-JS tetap terlihat. */
+.js-anim [data-reveal]{
+  opacity:0;transform:translateY(var(--rise));
+  transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out);
+  transition-delay:calc(var(--i,0)*var(--stagger));
+}
+.js-anim [data-reveal].is-in{opacity:1;transform:none}
+
+/* Muncul saat mount (hero/header subhalaman): animasi CSS murni, fill backwards
+   agar hover transform tetap bekerja setelah animasi selesai. */
+[data-mount]{animation:mount-in var(--dur-reveal) var(--ease-out) backwards;animation-delay:calc(var(--i,0)*var(--stagger))}
+@keyframes mount-in{from{opacity:0;transform:translateY(var(--rise))}to{opacity:1;transform:none}}
+
+/* Settle gambar hero: properti `scale` terpisah dari `transform` parallax. */
+.hero-image{animation:hero-settle .9s var(--ease-out) backwards;top:-24px;bottom:-24px}
+@keyframes hero-settle{from{scale:1.04}to{scale:1}}
+
+/* Route cross-fade: opacity saja (tanpa transform pada ancestor sticky/fixed) */
+.route-enter-active{transition:opacity var(--dur-route) var(--ease-out)}
+.route-leave-active{transition:opacity .15s ease-out}
+.route-enter-from,.route-leave-to{opacity:0}
+
+/* Hover: zoom gambar di dalam overflow:hidden & geser panah */
+.post img,.services article>img{transition:transform .5s var(--ease-out)}
+.post:hover img{transform:scale(1.04)}
+.services article:hover>img{transform:scale(1.05)}
+.btn span{display:inline-block;transition:transform var(--dur-micro) var(--ease-out)}
+.btn:hover span{transform:translateX(4px)}
+.services article>a{display:inline-grid;transition:transform var(--dur-micro) var(--ease-out)}
+.services a:hover{transform:translateX(4px)}
+
+/* Blog: sliding pill indikator kategori aktif */
+.chips{position:relative}
+.chip{position:relative;z-index:1;background:transparent;transition:color var(--dur-micro) var(--ease-out)}
+.chip.on{background:transparent;border-color:var(--red)}
+.chip-pill{position:absolute;left:0;top:0;background:var(--red);border-radius:30px;z-index:0;transition:transform .3s var(--ease-out),width .3s var(--ease-out)}
+
+/* Blog: reflow grid saat filter/search berubah */
+.post-enter-active,.post-leave-active{transition:opacity var(--dur-reveal) var(--ease-out),transform var(--dur-reveal) var(--ease-out)}
+.post-enter-from{opacity:0;transform:translateY(var(--rise))}
+.post-leave-to{opacity:0}
+.post-move{transition:transform var(--dur-reveal) var(--ease-out)}
+
+/* Detail artikel: reading progress + scroll-spy TOC */
+.read-progress{position:fixed;top:0;left:0;right:0;height:3px;background:var(--red);transform-origin:0 50%;z-index:60}
+.toc-list a{display:block;transition:color var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.toc-list a:hover{color:var(--red)}
+.toc-list a.active{color:var(--red);font-weight:700;transform:translateX(4px)}
+
+/* Kontak: feedback form halus */
+.fade-alert-enter-active,.fade-alert-leave-active{transition:opacity var(--dur-micro) var(--ease-out),transform var(--dur-micro) var(--ease-out)}
+.fade-alert-enter-from,.fade-alert-leave-to{opacity:0;transform:translateY(6px)}
+.field .err{animation:fade-in var(--dur-micro) var(--ease-out)}
+@keyframes fade-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Aksesibilitas: hormati reduced-motion secara global */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .js-anim [data-reveal]{opacity:1!important;transform:none!important}
+  [data-mount]{animation:none!important}
+  .hero-image{animation:none!important}
+}

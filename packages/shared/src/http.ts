@@ -51,12 +51,16 @@ export function createHttpClient(options: HttpClientOptions) {
         headers,
         body: opts.form ?? (opts.body !== undefined ? JSON.stringify(opts.body) : undefined),
       });
-    } catch {
+    } catch (err) {
+      // Detail teknis aman untuk debugging (path saja, tanpa token/body);
+      // pesan ke pengguna tetap ramah dan tidak membedakan penyebab jaringan.
+      console.error('[api] network error', path, err);
       throw new ApiError(0, networkErrorMessage);
     }
 
     const data = res.status === 204 ? null : await res.json().catch(() => null);
     if (!res.ok) {
+      if (data === null) console.error('[api] HTTP error (non-JSON)', res.status, path);
       if (res.status === 401) onUnauthorized?.();
       const fields: Record<string, string> = {};
       for (const e of data?.errors ?? []) fields[e.field] = e.message;

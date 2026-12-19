@@ -4,7 +4,7 @@ defineProps<{ cta?: boolean }>();
 </script>
 
 <template>
-  <section class="wrap section about">
+  <section class="wrap section about" data-reveal>
     <img class="office" src="/assets/office.webp" alt="Visual konseptual kantor, bukan foto kantor aktual" />
     <div>
       <div class="eyebrow">TENTANG KAMI</div>

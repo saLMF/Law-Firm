@@ -1,36 +1,37 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
-import { api, auth, SITE_URL, type Article, type Message, type Service, type Stats } from '../lib/api';
+import { api, auth, SITE_URL, type Article, type Service, type Stats } from '../lib/api';
 import Icon from '../components/Icon.vue';
 
 const stats = ref<Stats | null>(null);
 const articles = ref<Article[]>([]);
 const services = ref<Service[]>([]);
-const messages = ref<Message[]>([]);
 const error = ref('');
 
 onMounted(async () => {
-  const [s, a, sv, m] = await Promise.allSettled([
+  const [s, a, sv] = await Promise.allSettled([
     api.stats(),
     api.articles({ limit: 100 }),
     api.services(),
-    api.messages({ limit: 100 }),
   ]);
   if (s.status === 'fulfilled') stats.value = s.value; else error.value = (s.reason as Error).message;
   if (a.status === 'fulfilled') articles.value = a.value.data;
   if (sv.status === 'fulfilled') services.value = sv.value;
-  if (m.status === 'fulfilled') messages.value = m.value.data;
 });
 
 const today = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const totalArticles = computed(() => stats.value?.articles.total ?? (stats.value ? stats.value.articles.published + stats.value.articles.draft : 0));
 const activeServices = computed(() => services.value.filter((s) => s.isActive).length);
 const latestArticles = computed(() => articles.value.slice(0, 5));
-const latestMessages = computed(() => messages.value.slice(0, 4));
+const latestMessages = computed(() => (stats.value?.latestMessages ?? []).slice(0, 4));
 const unread = computed(() => stats.value?.messages.unread ?? 0);
 
 const categories = computed(() => {
+  // Agregasi dari /admin/stats (seluruh artikel); hitung lokal hanya fallback
+  // bila backend lama belum mengirimnya.
+  const fromStats = stats.value?.categories;
+  if (fromStats?.length) return fromStats.slice(0, 5);
   const map = new Map<string, number>();
   for (const a of articles.value) {
     const key = a.category?.trim() || 'Umum';

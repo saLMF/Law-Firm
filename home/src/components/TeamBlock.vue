@@ -3,7 +3,7 @@ import { RouterLink } from 'vue-router';
 </script>
 
 <template>
-  <section class="team section">
+  <section class="team section" data-reveal>
     <div class="wrap team-inner">
       <div>
         <div class="eyebrow">KOMITMEN KAMI</div>

@@ -47,7 +47,7 @@ export default tseslint.config(
   {
     files: ['**/*.vue'],
     rules: {
-      'vue/multi-word-component-names': ['error', { ignores: ['Icon', 'Layout', 'Pager', 'Brand'] }],
+      'vue/multi-word-component-names': ['error', { ignores: ['Icon', 'Layout', 'Brand'] }],
     },
   },
   {

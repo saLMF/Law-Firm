@@ -17,7 +17,7 @@ const wa = (s: Service) => whatsappLink(`Halo Albayan Madani & Rekan, saya ingin
   <div v-if="loading" :class="cls"><div v-for="n in 5" :key="n" class="skeleton"></div></div>
   <p v-else-if="failed" class="state">Layanan belum dapat dimuat. Silakan muat ulang halaman.</p>
   <div v-else :class="cls">
-    <article v-for="s in items" :key="s.id">
+    <article v-for="(s, i) in items" :key="s.id" data-reveal :style="{ '--i': i }">
       <img :src="mediaUrl(s.image)" :alt="s.title" loading="lazy" />
       <div>
         <h3>{{ s.title }}</h3>

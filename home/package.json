@@ -8,7 +8,11 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --port 5173"
   },
-  "dependencies": { "vue": "^3.5.13", "vue-router": "^4.5.0" },
+  "dependencies": {
+    "@albayan/shared": "^1.0.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.1",
     "typescript": "^5.7.2",

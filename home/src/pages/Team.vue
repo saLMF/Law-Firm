@@ -62,7 +62,7 @@ const principles = [
       <div class="kicker">PROFIL TIM</div>
     </div>
     <div class="team-grid">
-      <article v-for="p in profiles" :key="p.initials" class="team-card">
+      <article v-for="(p, i) in profiles" :key="p.initials" class="team-card" data-reveal :style="{ '--i': i }">
         <div class="team-card-top" :class="`tone-${p.tone}`">
           <div class="team-initials">{{ p.initials }}</div>
           <span class="team-badge">{{ p.badge }}</span>
@@ -87,7 +87,7 @@ const principles = [
       <h2>Cara Kami Mendampingi Klien</h2>
     </div>
     <div class="step-grid">
-      <article v-for="s in principles" :key="s.num" class="step-card">
+      <article v-for="(s, i) in principles" :key="s.num" class="step-card" data-reveal :style="{ '--i': i }">
         <div class="step-num">{{ s.num }} <span>—</span></div>
         <h3>{{ s.title }}</h3>
         <p>{{ s.desc }}</p>

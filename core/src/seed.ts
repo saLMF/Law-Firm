@@ -2,6 +2,7 @@ import bcrypt from 'bcryptjs';
 import { sequelize } from './db';
 import { Admin, Article, Service, Setting, SETTING_DEFS } from './models';
 import { saveSettings } from './lib/settings';
+import { slugify } from './lib/util';
 
 const services = [
   ['Litigasi & Penyelesaian Sengketa', 'Pendampingan perkara di pengadilan, arbitrase, serta penyelesaian sengketa alternatif.', '/assets/litigation.webp'],
@@ -22,6 +23,9 @@ const articles = [
 ] as const;
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && !process.env.ADMIN_PASSWORD) {
+    throw new Error('ADMIN_PASSWORD wajib diisi di production — seed menolak memakai password bawaan.');
+  }
   await sequelize.sync();
 
   const email = (process.env.ADMIN_EMAIL || 'admin@domainnya.com').toLowerCase();
@@ -44,7 +48,7 @@ async function main() {
     const now = Date.now();
     await Article.bulkCreate(articles.map(([title, category, excerpt, content], i) => ({
       title, category, excerpt, content, coverImage: '', status: 'published' as const,
-      slug: title.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      slug: slugify(title),
       publishedAt: new Date(now - i * 86400000),
     })));
     console.log('Artikel contoh dibuat');

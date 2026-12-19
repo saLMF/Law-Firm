@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { Router } from 'express';
 import multer from 'multer';
-import { Op } from 'sequelize';
+import { fn, col, literal, Op } from 'sequelize';
 import { z } from 'zod';
 import { config } from '../config';
 import { Article, Message, NewsletterSubscriber, Service, SETTING_DEFS } from '../models';
@@ -44,11 +44,18 @@ r.get('/stats', async (_req, res) => {
     NewsletterSubscriber.count(),
   ]);
   const latestMessages = await Message.findAll({ order: [['createdAt', 'DESC']], limit: 5 });
+  const catRows = (await Article.findAll({
+    attributes: ['category', [fn('COUNT', col('id')), 'count']],
+    group: ['category'],
+    order: [[literal('count'), 'DESC']],
+    raw: true,
+  })) as unknown as { category: string; count: string | number }[];
   res.json({
     articles: { published, draft, total: published + draft, thisMonth: articlesThisMonth },
     messages: { unread, total: messages, thisMonth: messagesThisMonth },
     services,
     newsletter,
+    categories: catRows.map((r) => ({ name: r.category, count: Number(r.count) || 0 })),
     latestMessages,
   });
 });
@@ -168,7 +175,14 @@ r.put('/settings', validate(settingsSchema), async (req, res) => {
 
 /* ---------- Upload ---------- */
 const uploadDir = path.join(config.storageDir, 'uploads');
-fs.mkdirSync(uploadDir, { recursive: true });
+try {
+  fs.mkdirSync(uploadDir, { recursive: true });
+} catch (err) {
+  // Di serverless filesystem bawaan read-only: jangan gagalkan seluruh API
+  // hanya karena folder upload tidak bisa dibuat; endpoint upload akan
+  // gagal sendiri saat benar-benar dipakai.
+  console.error('[core] folder upload tidak bisa dibuat:', (err as Error).message);
+}
 const EXT: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const upload = multer({
   storage: multer.diskStorage({

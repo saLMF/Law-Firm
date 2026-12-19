@@ -65,10 +65,9 @@ const badgeColors = ['#2b2b2e', '#bd101b', '#8a6a2f', '#4a2c2c', '#2f3e46', '#6b
 
 onMounted(async () => {
   load();
-  try { stats.value = await api.stats(); } catch { /* abaikan */ }
   try {
-    const r = await api.articles({ limit: 100 });
-    categories.value = [...new Set(r.data.map((a) => a.category).filter(Boolean))];
+    stats.value = await api.stats();
+    categories.value = (stats.value.categories ?? []).map((c) => c.name);
   } catch { /* abaikan */ }
 });
 </script>
@@ -115,7 +114,7 @@ onMounted(async () => {
   <div class="filter-row">
     <form class="search-pill" @submit.prevent="search">
       <Icon name="search" :size="16" />
-      <input v-model="q" type="search" placeholder="Cari judul artikel, kategori, atau penulis..." />
+      <input v-model="q" type="search" placeholder="Cari judul artikel..." />
     </form>
     <div class="filter-chips">
       <button class="chip-filter" :class="{ on: !category }" @click="setCategory('')">Semua</button>

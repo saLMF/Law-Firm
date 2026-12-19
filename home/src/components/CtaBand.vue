@@ -3,7 +3,7 @@ import { settings, whatsappLink } from '../lib/api';
 </script>
 
 <template>
-  <section class="wrap contact">
+  <section class="wrap contact" data-reveal>
     <div>
       <h2>Konsultasikan Permasalahan<br />Hukum Anda Hari Ini</h2>
       <p>Dapatkan pendampingan hukum dari tim profesional kami.</p>

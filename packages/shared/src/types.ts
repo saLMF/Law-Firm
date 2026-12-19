@@ -22,7 +22,9 @@ export interface SiteSettings {
 export interface Stats {
   articles: { published: number; draft: number; total?: number; thisMonth?: number };
   messages: { unread: number; total: number; thisMonth?: number };
-  services: number; newsletter?: number; latestMessages: Message[];
+  services: number; newsletter?: number;
+  categories?: { name: string; count: number }[];
+  latestMessages: Message[];
 }
 export interface NewsletterSubscriber { id: number; email: string; createdAt: string }
 

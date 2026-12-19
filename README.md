@@ -54,12 +54,13 @@ Login dashboard memakai `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `core/.env`.
 - `core/.env`: `DB_*` (database), `JWT_SECRET`, `CORS_ORIGINS`
   (origin home + dashboard), `DASHBOARD_URL` (link reset password),
   `ADMIN_*` (khusus seed).
-- `dashboard/.env` / `home/.env`: di production `VITE_API_URL` **kosongkan**
-  (diteruskan oleh rewrite `vercel.json`); `VITE_SITE_URL` (dashboard saja)
-  diisi domain situs publik.
+- `dashboard/.env` / `home/.env`: di production `VITE_API_URL` diisi URL
+  backend (mis. `https://law-firm-api.vercel.app`) — **jangan** localhost;
+  perubahan env wajib diikuti redeploy karena nilainya dibekukan saat build.
+  `VITE_SITE_URL` (dashboard saja) diisi domain situs publik.
 
 ## Dokumentasi
 
 - **Deploy**: [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) — strategi deploy
-  kanonik (Vercel, 3 project). Konfigurasi VPS lama di `docs/deploy/` bersifat arsip.
+  kanonik (Vercel, 3 project).
 - Indeks dokumen: [`docs/README.md`](docs/README.md).

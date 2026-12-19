@@ -20,7 +20,7 @@ const steps = [
     num="02"
   />
   <section class="section wrap">
-    <div class="sec-head center">
+    <div class="sec-head center" data-reveal>
       <div class="kicker">— RUANG LINGKUP LAYANAN</div>
       <h2>Lima Bidang Praktik Utama</h2>
       <p class="sub">Kami mendampingi klien di setiap tahap dengan pemahaman hukum yang mendalam, pendekatan strategis, dan komunikasi yang transparan.</p>
@@ -29,12 +29,12 @@ const steps = [
   </section>
 
   <section class="section wrap">
-    <div class="sec-head center">
+    <div class="sec-head center" data-reveal>
       <div class="kicker">— PROSES KERJA KAMI</div>
       <h2>Langkah Pendampingan yang Jelas</h2>
     </div>
     <div class="step-grid">
-      <article v-for="s in steps" :key="s.num" class="step-card">
+      <article v-for="(s, i) in steps" :key="s.num" class="step-card" data-reveal :style="{ '--i': i }">
         <div class="step-num">{{ s.num }} <span>—</span></div>
         <h3>{{ s.title }}</h3>
         <p>{{ s.desc }}</p>
